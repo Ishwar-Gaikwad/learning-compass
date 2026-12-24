@@ -18,26 +18,49 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-const clientUrl = process.env.FRONTEND_URL || process.env.CLIENT_URL;
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://learning-compass-1.onrender.com',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173'
+];
+
+const normalizeOrigin = (url) => (typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '');
+
+const getAllowedOrigins = () => {
+  const envOrigins = [process.env.FRONTEND_URL, process.env.CLIENT_URL]
+    .filter(Boolean)
+    .flatMap((value) => value.split(','))
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  return new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]);
+};
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow non-browser requests or non-production environment
-    if (!origin || process.env.NODE_ENV !== 'production') {
+    // Allow non-browser requests with no Origin header
+    if (!origin) {
       return callback(null, true);
     }
-    const allowedOrigins = clientUrl ? clientUrl.split(',').map((u) => u.trim()) : [];
-    if (allowedOrigins.includes(origin)) {
+
+    const normalizedOrigin = normalizeOrigin(origin);
+    const allowedOrigins = getAllowedOrigins();
+
+    if (process.env.NODE_ENV !== 'production' || allowedOrigins.has(normalizedOrigin)) {
       return callback(null, true);
     }
-    return callback(new Error(`CORS policy violation: Origin '${origin}' is not authorized.`));
+
+    return callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204
 };
 
+// Apply CORS and explicit preflight handling before all routes (Express 5 compatible regex)
 app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use(express.json());
 
 // Static file serving for uploads directory

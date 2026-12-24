@@ -1,18 +1,18 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import { connectDB } from './src/config/db.js';
-import { User } from './src/models/User.js';
-import { Course } from './src/models/Course.js';
-import { Topic } from './src/models/Topic.js';
-import { Assessment } from './src/models/Assessment.js';
-import { Attempt } from './src/models/Attempt.js';
-import { AttemptResponse } from './src/models/AttemptResponse.js';
-import { DiagnosticReport } from './src/models/DiagnosticReport.js';
+import { connectDB } from '../src/config/db.js';
+import { User } from '../src/models/User.js';
+import { Course } from '../src/models/Course.js';
+import { Topic } from '../src/models/Topic.js';
+import { Assessment } from '../src/models/Assessment.js';
+import { Attempt } from '../src/models/Attempt.js';
+import { AttemptResponse } from '../src/models/AttemptResponse.js';
+import { DiagnosticReport } from '../src/models/DiagnosticReport.js';
 
-import { llmService } from './src/services/ai/llmService.js';
-import { evaluationService } from './src/services/evaluation.service.js';
-import { diagnosticService } from './src/services/diagnostic.service.js';
-import { aiObservabilityService } from './src/services/ai/aiObservabilityService.js';
+import { llmService } from '../src/services/ai/llmService.js';
+import { evaluationService } from '../src/services/evaluation.service.js';
+import { diagnosticService } from '../src/services/diagnostic.service.js';
+import { aiObservabilityService } from '../src/services/ai/aiObservabilityService.js';
 
 dotenv.config();
 

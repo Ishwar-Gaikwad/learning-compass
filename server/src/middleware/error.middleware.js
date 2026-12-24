@@ -5,11 +5,8 @@ export const errorMiddleware = (err, req, res, next) => {
   error.message = err.message;
   error.statusCode = err.statusCode || 500;
   error.status = err.status || 'error';
-
-  // Server-side diagnostic log (without logging raw secrets or request bodies)
-  if (process.env.NODE_ENV === 'production') {
-    console.error(`[Error Diagnostics] ${req.method} ${req.originalUrl} - Status: ${error.statusCode} - ${error.message}`);
-  }
+  error.errorCode = err.errorCode;
+  error.isOperational = err.isOperational;
 
   // Handle Mongoose duplicate key error (code 11000)
   if (err.code === 11000) {
@@ -27,6 +24,11 @@ export const errorMiddleware = (err, req, res, next) => {
     error = new AppError(message, 400, 'DUPLICATE_KEY_ERROR');
   }
 
+  // Handle Mongoose invalid ObjectId / Cast errors
+  if (err.name === 'CastError') {
+    error = new AppError(`Invalid value provided for ${err.path || 'identifier'}.`, 400, 'INVALID_ID');
+  }
+
   // Handle Mongoose validation errors
   if (err.name === 'ValidationError') {
     const message = Object.values(err.errors).map((val) => val.message).join(', ');
@@ -42,10 +44,26 @@ export const errorMiddleware = (err, req, res, next) => {
     error = new AppError('Token has expired. Please log in again.', 401, 'EXPIRED_TOKEN');
   }
 
+  // Full server-side diagnostic logging (never logs raw secrets or request bodies)
+  if (error.statusCode >= 500) {
+    console.error(`[Error Diagnostics] ${req.method} ${req.originalUrl} - Status: ${error.statusCode} - Code: ${error.errorCode || 'INTERNAL_ERROR'} - ${err.name || 'Error'}: ${err.message}`);
+    if (err.stack) {
+      console.error(err.stack);
+    }
+  } else if (process.env.NODE_ENV === 'production') {
+    console.error(`[Error Diagnostics] ${req.method} ${req.originalUrl} - Status: ${error.statusCode} - Code: ${error.errorCode || 'CLIENT_ERROR'} - ${error.message}`);
+  }
+
+  const isProduction = process.env.NODE_ENV === 'production';
+  const clientMessage =
+    isProduction && error.statusCode >= 500 && !error.isOperational
+      ? 'Internal Server Error'
+      : error.message || 'Internal Server Error';
+
   res.status(error.statusCode).json({
     success: false,
     status: error.status,
-    message: error.message || 'Internal Server Error',
+    message: clientMessage,
     ...(error.errorCode && { errorCode: error.errorCode }),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   });

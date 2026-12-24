@@ -1,18 +1,18 @@
 import mongoose from 'mongoose';
 import express from 'express';
 import dotenv from 'dotenv';
-import { User } from './src/models/User.js';
-import { Course } from './src/models/Course.js';
-import { Topic } from './src/models/Topic.js';
-import { Material } from './src/models/Material.js';
-import { Assessment } from './src/models/Assessment.js';
-import { Attempt } from './src/models/Attempt.js';
-import { AttemptResponse } from './src/models/AttemptResponse.js';
-import { DiagnosticReport } from './src/models/DiagnosticReport.js';
-import { assessmentService } from './src/services/assessment.service.js';
-import { attemptService } from './src/services/attempt.service.js';
-import { reassessmentService } from './src/services/reassessment.service.js';
-import { diagnosticService } from './src/services/diagnostic.service.js';
+import { User } from '../src/models/User.js';
+import { Course } from '../src/models/Course.js';
+import { Topic } from '../src/models/Topic.js';
+import { Material } from '../src/models/Material.js';
+import { Assessment } from '../src/models/Assessment.js';
+import { Attempt } from '../src/models/Attempt.js';
+import { AttemptResponse } from '../src/models/AttemptResponse.js';
+import { DiagnosticReport } from '../src/models/DiagnosticReport.js';
+import { assessmentService } from '../src/services/assessment.service.js';
+import { attemptService } from '../src/services/attempt.service.js';
+import { reassessmentService } from '../src/services/reassessment.service.js';
+import { diagnosticService } from '../src/services/diagnostic.service.js';
 
 dotenv.config();
 

@@ -1,13 +1,13 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-import { connectDB } from './src/config/db.js';
-import app from './src/app.js';
-import { User } from './src/models/User.js';
-import { Course } from './src/models/Course.js';
-import { Topic } from './src/models/Topic.js';
-import { Material } from './src/models/Material.js';
-import { Assessment } from './src/models/Assessment.js';
+import { connectDB } from '../src/config/db.js';
+import app from '../src/app.js';
+import { User } from '../src/models/User.js';
+import { Course } from '../src/models/Course.js';
+import { Topic } from '../src/models/Topic.js';
+import { Material } from '../src/models/Material.js';
+import { Assessment } from '../src/models/Assessment.js';
 
 const TEST_PORT = 5211;
 const BASE_URL = `http://localhost:${TEST_PORT}/api/v1`;

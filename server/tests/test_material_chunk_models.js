@@ -2,9 +2,9 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import mongoose from 'mongoose';
-import { connectDB } from './src/config/db.js';
-import { Material } from './src/models/Material.js';
-import { DocumentChunk } from './src/models/DocumentChunk.js';
+import { connectDB } from '../src/config/db.js';
+import { Material } from '../src/models/Material.js';
+import { DocumentChunk } from '../src/models/DocumentChunk.js';
 
 const runVerification = async () => {
   console.log('=== Verifying Material & DocumentChunk Models ===');

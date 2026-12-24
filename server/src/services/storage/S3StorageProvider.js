@@ -6,6 +6,31 @@ import {
   DeleteObjectCommand
 } from '@aws-sdk/client-s3';
 import { BaseStorageProvider } from './BaseStorageProvider.js';
+import { AppError } from '../../utils/AppError.js';
+
+const readRawErrorBody = async (response) => {
+  const body = response?.body;
+  if (!body) return null;
+  try {
+    let text = '';
+    if (typeof body === 'string') {
+      text = body;
+    } else if (Buffer.isBuffer(body)) {
+      text = body.toString('utf8');
+    } else if (typeof body.transformToString === 'function') {
+      text = await body.transformToString();
+    } else if (typeof body[Symbol.asyncIterator] === 'function') {
+      const chunks = [];
+      for await (const chunk of body) {
+        chunks.push(Buffer.from(chunk));
+      }
+      text = Buffer.concat(chunks).toString('utf8');
+    }
+    return text.slice(0, 500);
+  } catch {
+    return null;
+  }
+};
 
 export class S3StorageProvider extends BaseStorageProvider {
   constructor(customConfig = {}) {
@@ -53,7 +78,38 @@ export class S3StorageProvider extends BaseStorageProvider {
       ContentType: mimeType || 'application/octet-stream'
     });
 
-    await this.client.send(command);
+    try {
+      await this.client.send(command);
+    } catch (err) {
+      const httpStatusCode = err.$metadata?.httpStatusCode;
+      const rawBody = await readRawErrorBody(err.$response);
+      console.error('[S3StorageProvider] saveFile failed:', {
+        bucket: this.bucketName,
+        storageKey,
+        httpStatusCode,
+        errorName: err.name,
+        errorCode: err.Code || err.code,
+        message: err.message,
+        ...(rawBody ? { rawResponseBody: rawBody } : {})
+      });
+      if (err.stack) {
+        console.error(err.stack);
+      }
+
+      if (httpStatusCode === 540 || httpStatusCode === 503 || (rawBody && /project paused/i.test(rawBody))) {
+        throw new AppError(
+          'File storage service is currently unavailable. Please try again later.',
+          503,
+          'STORAGE_UNAVAILABLE'
+        );
+      }
+
+      throw new AppError(
+        'Unable to store the uploaded file right now. Please try again later.',
+        502,
+        'STORAGE_UPLOAD_FAILED'
+      );
+    }
 
     const fileUrl = await this.getFileUrl(storageKey);
 
